@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import Pagination from "../components/Pagination";
+import useDebounce from "../customhooks/useDebounce";
 
 function Users() {
 
@@ -7,13 +8,13 @@ function Users() {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
     const [query, setQuery] = useState("");
-    const [debouncedQuery, setDebouncedQuery] = useState("");
+    const debouncedQuery = useDebounce(query, 500);
 
     const USERS_PER_PAGE = 3;
     const [currentPage, setCurrentPage] = useState(1);
 
     const filteredUsers = users.filter((user) =>
-       user.name.toLowerCase().includes(debouncedQuery.trim().toLowerCase())
+        user.name.toLowerCase().includes(debouncedQuery.trim().toLowerCase())
     );
 
     const totalPages = Math.max(1, Math.ceil(filteredUsers.length / USERS_PER_PAGE));
@@ -38,19 +39,10 @@ function Users() {
         }
         fetchUsers();
     }, []);
-    useEffect(() => {
-        const id = setTimeout(() => {
-            setDebouncedQuery(query);
-        }, 500);
-
-        return () => clearTimeout(id);
-    }, [query]);
 
     useEffect(() => {
         setCurrentPage(1);
     }, [debouncedQuery]);
-
-
 
     if (loading) return <p>Loading...</p>
     if (error) return <p>{error}</p>
@@ -70,7 +62,7 @@ function Users() {
                 ))}
             </ul>
 
-            {filteredUsers.length === 0 && <p>No users found</p>}
+            {!loading && filteredUsers.length === 0 && <p>No users found</p>}
 
             <Pagination
                 currentPage={currentPage}
