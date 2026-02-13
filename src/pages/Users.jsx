@@ -16,10 +16,16 @@ function Users() {
     const filteredUsers = users.filter((user) =>
         user.name.toLowerCase().includes(debouncedQuery.trim().toLowerCase())
     );
+ 
 
     const totalPages = Math.max(1, Math.ceil(filteredUsers.length / USERS_PER_PAGE));
     const startIndex = (currentPage - 1) * USERS_PER_PAGE;
     const visibleUsers = filteredUsers.slice(startIndex, startIndex + USERS_PER_PAGE);
+
+    const totalUsers = filteredUsers.length;
+
+    const startUserNumber = totalUsers === 0 ? 0 : startIndex + 1;
+    const endUserNumber = Math.min(startIndex + USERS_PER_PAGE , totalUsers);
 
 
     useEffect(() => {
@@ -56,6 +62,9 @@ function Users() {
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
             />
+            <p>
+                Showing {startUserNumber}-{endUserNumber} of  {totalUsers} users 
+            </p>
             <ul>
                 {visibleUsers.map(user => (
                     <li key={user.id}>{user.name} - {user.email}</li>
